@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification | EventSphere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .otp-container {
+            max-width: 500px;
+            margin: 2rem auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem 2.5rem;
+            border-radius: 1rem;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .otp-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .otp-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(91, 95, 222, 0.1), rgba(0, 212, 255, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            border: 2px solid rgba(91, 95, 222, 0.2);
+        }
+
+        .otp-header h1 {
+            font-size: 1.8rem;
+            color: #1A202C;
+            margin-bottom: 0.5rem;
+            font-weight: 900;
+        }
+
+        .otp-header p {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .otp-info {
+            background: linear-gradient(135deg, rgba(91, 95, 222, 0.05), rgba(0, 212, 255, 0.05));
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(91, 95, 222, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .otp-info h4 {
+            color: #1A202C;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .otp-info p {
+            color: #718096;
+            font-size: 0.85rem;
+            margin: 0.3rem 0;
+        }
+
+        .otp-input-group {
+            margin-bottom: 2rem;
+        }
+
+        .otp-input-group label {
+            display: block;
+            font-weight: 700;
+            color: #1A202C;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .otp-input-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #E2E8F0;
+            border-radius: 0.75rem;
+            font-size: 1.5rem;
+            text-align: center;
+            letter-spacing: 0.5em;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .otp-input-group input:focus {
+            outline: none;
+            border-color: #5B5FDE;
+            box-shadow: 0 0 0 3px rgba(91, 95, 222, 0.1);
+        }
+
+        .otp-message {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .otp-message.error {
+            background: #FFE8E8;
+            border: 1px solid #FFB3B3;
+            color: #C00000;
+        }
+
+        .otp-message.success {
+            background: #E8F5E9;
+            border: 1px solid #B3E5B3;
+            color: #2E7D32;
+        }
+
+        .timer {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .timer .time {
+            font-size: 1.3rem;
+            color: #5B5FDE;
+            font-weight: 800;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .actions button {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-verify {
+            background: linear-gradient(135deg, #5B5FDE, #00D4FF);
+            color: white;
+        }
+
+        .btn-verify:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(91, 95, 222, 0.3);
+        }
+
+        .btn-cancel {
+            background: #F5F7FB;
+            color: #1A202C;
+            border: 1px solid #E2E8F0;
+        }
+
+        .btn-cancel:hover {
+            background: #E2E8F0;
+        }
+
+        .resend-section {
+            text-align: center;
+            border-top: 1px solid #E2E8F0;
+            padding-top: 1.5rem;
+        }
+
+        .resend-section p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-resend {
+            background: transparent;
+            color: #5B5FDE;
+            border: 2px solid #5B5FDE;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-resend:hover {
+            background: rgba(91, 95, 222, 0.1);
+        }
+
+        .booking-details {
+            background: #F5F7FB;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .booking-details h5 {
+            color: #1A202C;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #718096;
+        }
+
+        .detail-row span:first-child {
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .otp-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .otp-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-logo">
+            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #5B5FDE, #00D4FF); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 6px 20px rgba(91, 95, 222, 0.3);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            EventSphere
+        </a>
+    </nav>
+
+    <div class="container">
+        <div class="otp-container animate-fade">
+            <!-- Header -->
+            <div class="otp-header">
+                <div class="otp-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #5B5FDE;">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1>Verify Your OTP</h1>
+                <p>Enter the 6-digit code sent to your email</p>
+            </div>
+
+            <!-- Message Display -->
+            <div th:if="${message}" class="otp-message" th:classappend="${message.contains('✅') ? 'success' : 'error'}" th:text="${message}"></div>
+
+            <!-- Booking Summary -->
+            <div class="otp-info">
+                <h4>📋 Booking Summary</h4>
+                <p><strong>Event:</strong> <span th:text="${event.name}">Event Name</span></p>
+                <p><strong>Attendee:</strong> <span th:text="${booking.userName}">John Doe</span></p>
+                <p><strong>Tickets:</strong> <span th:text="${booking.numberOfTickets}">2</span> × ₹<span th:text="${event.ticketPrice}">250</span></p>
+                <p><strong>Email:</strong> <span th:text="${booking.email}">john@example.com</span></p>
+            </div>
+
+            <!-- OTP Timer -->
+            <div class="timer">
+                OTP Valid for: <span class="time" id="timer" th:text="${validitySeconds} + 's'">600s</span>
+            </div>
+
+            <!-- OTP Form -->
+            <form th:action="@{/otp/verify}" method="post" id="otpForm">
+                <div class="otp-input-group">
+                    <label for="otp">Enter OTP</label>
+                    <input 
+                        type="text" 
+                        id="otp" 
+                        name="otp" 
+                        maxlength="6" 
+                        placeholder="000000" 
+                        pattern="[0-9]{6}"
+                        inputmode="numeric"
+                        required 
+                        autofocus>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-verify">Verify OTP</button>
+                    <form th:action="@{/otp/cancel}" method="post" style="flex: 1;">
+                        <button type="submit" class="btn-cancel" style="width: 100%; margin: 0;">Cancel</button>
+                    </form>
+                </div>
+            </form>
+
+            <!-- Resend OTP Section -->
+            <div class="resend-section">
+                <p>Didn't receive the OTP?</p>
+                <form th:action="@{/otp/resend}" method="post">
+                    <button type="submit" class="btn-resend">Resend OTP</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // OTP Auto-format (only digits)
+        document.getElementById('otp').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+
+        // Timer countdown
+        let validitySeconds = [[${validitySeconds}]];
+        const timerElement = document.getElementById('timer');
+
+        const countdown = setInterval(() => {
+            validitySeconds--;
+            const minutes = Math.floor(validitySeconds / 60);
+            const seconds = validitySeconds % 60;
+            
+            if (validitySeconds <= 0) {
+                clearInterval(countdown);
+                timerElement.textContent = 'Expired';
+                timerElement.style.color = '#C00000';
+                document.getElementById('otpForm').style.opacity = '0.5';
+                document.getElementById('otpForm').style.pointerEvents = 'none';
+            } else {
+                timerElement.textContent = (minutes > 0 ? minutes + 'm ' : '') + seconds + 's';
+            }
+        }, 1000);
+
+        // Form validation
+        document.getElementById('otpForm').addEventListener('submit', function (e) {
+            const otpInput = document.getElementById('otp').value.trim();
+            if (otpInput.length !== 6 || isNaN(otpInput)) {
+                e.preventDefault();
+                alert('Please enter a valid 6-digit OTP');
+            }
+        });
+    </script>
+</body>
+</html>
